@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우주 탐험대 - 나랑 닮은 행성 찾기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 귀엽고 가독성 좋은 'Jua' 폰트와 깔끔한 고딕 -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #0f172a; /* Dark Blue Space Color */
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* 우주 배경 애니메이션 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: #000 url('https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.8.1/ajax-loader.gif') center center no-repeat; /* Fallback */
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 130px 80px, #fff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 160px 120px, #ddd, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: twinkle 4s infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.8; transform: translateY(0); }
+            50% { opacity: 0.5; }
+            100% { opacity: 0.8; transform: translateY(-20px); }
+        }
+
+        /* 둥둥 떠다니는 효과 */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* 선택 카드 스타일 */
+        .planet-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+        .planet-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.6);
+            border-color: #38bdf8;
+        }
+        .planet-card:active {
+            transform: scale(0.95);
+        }
+
+        .highlight-text {
+            color: #fbbf24; /* Amber 400 */
+            text-shadow: 2px 2px 0 #000;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    
+    <!-- 별 배경 -->
+    <div class="stars"></div>
+
+    <!-- 메인 컨테이너 -->
+    <div class="relative z-10 w-full max-w-2xl bg-indigo-900/40 backdrop-blur-lg border-4 border-indigo-400/50 rounded-3xl shadow-[0_0_50px_rgba(79,70,229,0.5)] overflow-hidden min-h-[600px] flex flex-col">
+        
+        <!-- 상단 헤더 -->
+        <div class="flex justify-between items-center px-6 py-4 border-b-2 border-indigo-500/30 bg-indigo-900/50">
+            <span class="text-lg text-cyan-300">🪐 5학년 과학: 태양계와 별</span>
+            <div class="flex items-center gap-2">
+                <span class="text-sm">에너지</span>
+                <div class="w-24 h-4 bg-gray-700 rounded-full overflow-hidden border border-gray-500">
+                    <div id="fuel-bar" class="h-full bg-gradient-to-r from-yellow-400 to-red-500 w-full transition-all duration-500"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1. 인트로 화면 -->
+        <div id="intro-screen" class="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-8 animate-float">
+            <div class="space-y-4">
+                <div class="text-6xl md:text-7xl mb-4">🚀</div>
+                <h1 class="text-5xl md:text-6xl text-white drop-shadow-lg leading-tight">
+                    우주 탐험대<br>
+                    <span class="text-yellow-400 text-4xl md:text-5xl">나의 행성 찾기</span>
+                </h1>
+                <p class="text-indigo-200 text-lg md:text-xl font-sans bg-black/30 p-4 rounded-xl inline-block mt-4">
+                    태양계 친구들 중 나는 누구랑 가장 닮았을까?<br>
+                    취향으로 알아보는 <strong>나의 수호 행성 테스트!</strong>
+                </p>
+            </div>
+
+            <div class="w-full max-w-xs space-y-4">
+                <input type="text" id="nickname-input" placeholder="탐험대원 이름 입력 (예: 김우주)" 
+                    class="w-full bg-indigo-950/80 border-2 border-indigo-400 rounded-2xl px-6 py-4 text-center text-xl text-white placeholder-indigo-400 focus:outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400 transition-all">
+                
+                <button onclick="startGame()" 
+                    class="w-full bg-gradient-to-b from-yellow-400 to-orange-500 hover:from-yellow-300 hover:to-orange-400 text-indigo-900 font-black text-2xl py-4 rounded-2xl shadow-[0_4px_0_rgb(180,83,9)] transform active:translate-y-1 active:shadow-none transition-all">
+                    탐사 출발! 🌟
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. 게임(선택) 화면 -->
+        <div id="game-screen" class="hidden flex-1 flex-col relative">
+            <div class="flex-1 flex flex-col p-6">
+                <!-- 질문 텍스트 -->
+                <div class="text-center mb-8 mt-4">
+                    <div class="inline-block px-4 py-1 bg-indigo-600 rounded-full text-sm text-indigo-100 mb-3 shadow-lg">
+                        MISSION <span id="q-number">1</span> / 5
+                    </div>
+                    <h2 class="text-3xl md:text-4xl text-white drop-shadow-md leading-relaxed">
+                        <span id="user-nickname-display" class="text-yellow-400"></span> 대원님,<br>
+                        어떤 모습이 더 마음에 드나요?
+                    </h2>
+                </div>
+
+                <!-- 선택지 (VS 배틀) -->
+                <div class="flex-1 flex flex-col md:flex-row gap-6 justify-center items-stretch pb-6">
+                    
+                    <!-- Option A -->
+                    <button onclick="selectOption('A')" class="planet-card group flex-1 bg-indigo-800/40 border-2 border-indigo-300/30 rounded-3xl p-6 flex flex-col items-center justify-center gap-4 text-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-blue-500/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <span id="img-A" class="text-7xl md:text-8xl drop-shadow-2xl transform group-hover:scale-110 transition-transform duration-300">🪨</span>
+                        <div>
+                            <h3 id="name-A" class="text-2xl text-cyan-200 mb-2">단단한 땅</h3>
+                            <p id="desc-A" class="text-lg text-gray-200 font-sans break-keep bg-black/20 p-2 rounded-lg">"발을 딛고 서있는 게 좋아!"</p>
+                        </div>
+                        <span id="tag-A" class="text-sm font-bold text-yellow-300 border border-yellow-300/50 px-2 py-1 rounded-full mt-2">지구형 행성 특징</span>
+                    </button>
+
+                    <!-- VS 아이콘 -->
+                    <div class="md:self-center flex justify-center">
+                        <div class="bg-red-500 text-white font-black text-2xl w-12 h-12 md:w-16 md:h-16 flex items-center justify-center rounded-full border-4 border-white shadow-lg z-20 animate-pulse">
+                            VS
+                        </div>
+                    </div>
+
+                    <!-- Option B -->
+                    <button onclick="selectOption('B')" class="planet-card group flex-1 bg-purple-800/40 border-2 border-purple-300/30 rounded-3xl p-6 flex flex-col items-center justify-center gap-4 text-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <span id="img-B" class="text-7xl md:text-8xl drop-shadow-2xl transform group-hover:scale-110 transition-transform duration-300">☁️</span>
+                        <div>
+                            <h3 id="name-B" class="text-2xl text-purple-200 mb-2">거대한 구름</h3>
+                            <p id="desc-B" class="text-lg text-gray-200 font-sans break-keep bg-black/20 p-2 rounded-lg">"둥둥 떠다니는 게 편해!"</p>
+                        </div>
+                        <span id="tag-B" class="text-sm font-bold text-pink-300 border border-pink-300/50 px-2 py-1 rounded-full mt-2">목성형 행성 특징</span>
+                    </button>
+
+                </div>
+                
+                <p class="text-center text-indigo-300 text-sm font-sans mt-2">※ 선택에 따라 탐사 거리가 달라집니다!</p>
+            </div>
+        </div>
+
+        <!-- 3. 결과 화면 -->
+        <div id="result-screen" class="hidden flex-1 flex-col items-center justify-center p-6 text-center overflow-y-auto custom-scrollbar">
+            <div class="animate-float">
+                <span class="text-cyan-300 text-lg mb-2 block">탐사 종료! 분석 결과...</span>
+                <h2 class="text-3xl md:text-4xl mb-6">
+                    <span id="result-nickname" class="text-yellow-400 highlight-text"></span> 대원은<br>
+                    <span id="planet-name" class="text-5xl md:text-6xl text-white block mt-2 drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]"></span>
+                    <span class="text-2xl">스타일이군요!</span>
+                </h2>
+            </div>
+
+            <!-- 결과 카드 -->
+            <div class="w-full bg-white/10 backdrop-blur-md border border-white/30 rounded-3xl p-6 shadow-2xl mb-6 text-left relative overflow-hidden">
+                <!-- 장식용 배경 원 -->
+                <div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="text-8xl md:text-9xl animate-float" id="result-img">🪐</div>
+                    <div class="flex-1 space-y-3">
+                        <div class="bg-indigo-900/60 p-4 rounded-xl border border-indigo-400/30">
+                            <h3 class="text-xl font-bold text-yellow-300 mb-1">🔍 과학 탐구 노트</h3>
+                            <p id="planet-desc" class="text-gray-100 font-sans text-lg leading-relaxed word-keep"></p>
+                        </div>
+                        <div class="flex gap-2 flex-wrap text-sm font-sans text-cyan-200">
+                            <span class="bg-indigo-800 px-3 py-1 rounded-full">#<span id="tag-1"></span></span>
+                            <span class="bg-indigo-800 px-3 py-1 rounded-full">#<span id="tag-2"></span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 통계 -->
+            <div class="w-full flex justify-around bg-black/30 rounded-2xl p-4 mb-6 font-sans">
+                <div class="text-center">
+                    <div class="text-gray-400 text-xs">탐사 거리</div>
+                    <div class="text-xl font-bold text-yellow-400"><span id="result-distance">0</span>만 km</div>
+                </div>
+                <div class="w-px bg-gray-600"></div>
+                <div class="text-center">
+                    <div class="text-gray-400 text-xs">행성 종류</div>
+                    <div id="result-type" class="text-xl font-bold text-green-400">지구형</div>
+                </div>
+            </div>
+
+            <button onclick="restartGame()" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-400 hover:to-emerald-500 text-white font-bold text-xl py-4 rounded-2xl shadow-lg transition-transform active:scale-95">
+                🚀 다른 행성도 찾아보기 (다시하기)
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        /* * 5학년 과학 '태양계와 별' 교과 연계 데이터
+         * Traits Logic:
+         * - size: 0 (작음/지구형) ~ 10 (큼/목성형)
+         * - temp: 0 (차가움/먼곳) ~ 10 (뜨거움/가까운곳)
+         * - style: text description mapping
+         */
+        const questions = [
+            {
+                q: 1,
+                // 표면 상태 비교 (지구형 vs 목성형)
+                optionA: { name: "단단한 땅이 좋아!", desc: "우주선이 착륙할 수 있는 암석 표면", img: "🪨", type: "rock", scoreChange: {size: -2, temp: 0}, dist: 50 },
+                optionB: { name: "가스 구름이 좋아!", desc: "신비로운 무늬가 있는 기체 표면", img: "☁️", type: "gas", scoreChange: {size: +2, temp: 0}, dist: 500 }
+            },
+            {
+                q: 2,
+                // 크기 비교
+                optionA: { name: "작고 빠른게 최고!", desc: "날렵하게 공전하는 작은 행성", img: "🏎️", type: "small", scoreChange: {size: -3, temp: 0}, dist: 10 },
+                optionB: { name: "압도적인 크기!", desc: "위성(달)을 많이 거느린 골목대장", img: "👑", type: "big", scoreChange: {size: +3, temp: 0}, dist: 300 }
+            },
+            {
+                q: 3,
+                // 온도/거리 비교
+                optionA: { name: "따뜻한 태양 근처", desc: "햇빛이 잘 드는 곳이 좋아", img: "☀️", type: "hot", scoreChange: {size: 0, temp: +3}, dist: 50 },
+                optionB: { name: "시원한 먼 우주", desc: "조용하고 차가운 곳이 좋아", img: "❄️", type: "cold", scoreChange: {size: 0, temp: -3}, dist: 1000 }
+            },
+            {
+                q: 4,
+                // 특징 비교 (고리 vs 생명)
+                optionA: { name: "화려한 고리", desc: "얼음과 돌로 된 멋진 고리 장착", img: "💍", type: "ring", scoreChange: {size: +2, temp: -1}, dist: 800 },
+                optionB: { name: "푸른 바다와 생명", desc: "생명체가 살 수 있는 환경", img: "🌊", type: "life", scoreChange: {size: -1, temp: +1}, dist: 0 }
+            },
+            {
+                q: 5,
+                // 색깔/분위기
+                optionA: { name: "붉은 열정 or 황금빛", desc: "눈에 확 띄는 강렬한 색깔", img: "🔥", type: "warm_color", scoreChange: {size: 0, temp: +2}, dist: 100 },
+                optionB: { name: "푸른색 or 에메랄드", desc: "신비롭고 차분한 색깔", img: "💎", type: "cool_color", scoreChange: {size: 0, temp: -2}, dist: 900 }
+            }
+        ];
+
+        let state = {
+            step: 0,
+            nickname: "",
+            totalDist: 0,
+            // sizeScore: 낮으면 지구형(수,금,지,화), 높으면 목성형(목,토,천,해)
+            // tempScore: 낮으면 먼 행성(천,해), 높으면 가까운 행성(수,금)
+            scores: { size: 5, temp: 5 } // 0~10 scale, start at middle
+        };
+
+        // DOM Elements
+        const screens = {
+            intro: document.getElementById('intro-screen'),
+            game: document.getElementById('game-screen'),
+            result: document.getElementById('result-screen')
+        };
+
+        const els = {
+            input: document.getElementById('nickname-input'),
+            displayNick: document.getElementById('user-nickname-display'),
+            qNum: document.getElementById('q-number'),
+            fuelBar: document.getElementById('fuel-bar'),
+            optA: {
+                name: document.getElementById('name-A'),
+                desc: document.getElementById('desc-A'),
+                img: document.getElementById('img-A'),
+                tag: document.getElementById('tag-A')
+            },
+            optB: {
+                name: document.getElementById('name-B'),
+                desc: document.getElementById('desc-B'),
+                img: document.getElementById('img-B'),
+                tag: document.getElementById('tag-B')
+            },
+            result: {
+                nick: document.getElementById('result-nickname'),
+                planet: document.getElementById('planet-name'),
+                desc: document.getElementById('planet-desc'),
+                img: document.getElementById('result-img'),
+                dist: document.getElementById('result-distance'),
+                type: document.getElementById('result-type'),
+                tag1: document.getElementById('tag-1'),
+                tag2: document.getElementById('tag-2')
+            }
+        };
+
+        function startGame() {
+            const val = els.input.value.trim();
+            if (!val) {
+                alert("탐험대원 이름을 입력해주세요!");
+                return;
+            }
+            state.nickname = val;
+            els.displayNick.innerText = val;
+            
+            // 화면 전환
+            screens.intro.classList.add('hidden');
+            screens.game.classList.remove('hidden');
+            screens.game.classList.add('flex');
+            
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[state.step];
+            
+            els.qNum.innerText = state.step + 1;
+            
+            // 연료 바 업데이트 (진행도)
+            const percent = ((5 - state.step) / 5) * 100;
+            els.fuelBar.style.width = `${percent}%`;
+
+            // 옵션 렌더링
+            setOption(els.optA, q.optionA);
+            setOption(els.optB, q.optionB);
+        }
+
+        function setOption(el, data) {
+            el.name.innerText = data.name;
+            el.desc.innerText = data.desc;
+            el.img.innerText = data.img;
+            // 태그 텍스트 동적 변경
+            if(data.type === 'rock' || data.type === 'small' || data.type === 'life') el.tag.innerText = "지구형 특징";
+            else if(data.type === 'gas' || data.type === 'big' || data.type === 'ring') el.tag.innerText = "목성형 특징";
+            else if(data.type === 'hot' || data.type === 'warm_color') el.tag.innerText = "태양과 가까움";
+            else el.tag.innerText = "태양과 멂";
+        }
+
+        function selectOption(choice) {
+            const q = questions[state.step];
+            const selected = choice === 'A' ? q.optionA : q.optionB;
+
+            // 점수 반영
+            state.scores.size += selected.scoreChange.size;
+            state.scores.temp += selected.scoreChange.temp;
+            state.totalDist += selected.dist;
+
+            state.step++;
+            if (state.step >= questions.length) {
+                showResult();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function showResult() {
+            screens.game.classList.add('hidden');
+            screens.game.classList.remove('flex');
+            screens.result.classList.remove('hidden');
+            screens.result.classList.add('flex');
+
+            els.result.nick.innerText = state.nickname;
+            els.result.dist.innerText = state.totalDist.toLocaleString();
+
+            // 결과 분석 로직
+            const { size, temp } = state.scores;
+            let resultKey = "";
+
+            // 간단한 매핑 로직
+            if (size > 6) { // 목성형 (크고 가스)
+                if (temp > 4) resultKey = "Jupiter"; // 크고 적당히 따뜻/중간 -> 목성
+                else if (temp > 2) resultKey = "Saturn"; // 조금 더 멀고 고리 -> 토성
+                else resultKey = "Neptune"; // 아주 멀고 차가움 -> 해왕성/천왕성
+            } else { // 지구형 (작고 암석)
+                if (temp > 7) resultKey = "Mercury"; // 아주 뜨거움 -> 수성/금성
+                else if (temp > 4) resultKey = "Earth"; // 적당함 -> 지구
+                else resultKey = "Mars"; // 조금 추움 -> 화성
+            }
+
+            // 결과 데이터
+            const results = {
+                "Jupiter": {
+                    name: "목성 (Jupiter)",
+                    desc: "당신은 태양계의 왕, 목성 스타일! 태양계에서 가장 큰 행성으로, 수소와 헬륨 가스로 이루어져 있어요. 덩치는 크지만 자전 속도가 아주 빨라요. 리더십이 있고 포용력이 넓은 당신과 닮았네요!",
+                    img: "🪐",
+                    type: "목성형 행성",
+                    tags: ["가스행성", "대적점", "위성부자"]
+                },
+                "Saturn": {
+                    name: "토성 (Saturn)",
+                    desc: "당신은 멋쟁이 토성 스타일! 얼음과 돌맹이로 이루어진 아름다운 고리를 가지고 있어요. 물에 띄우면 둥둥 뜰 정도로 밀도가 작답니다. 패션 감각이 뛰어나고 인기가 많은 당신과 닮았어요!",
+                    img: "💍",
+                    type: "목성형 행성",
+                    tags: ["아름다운고리", "가스행성", "물에뜸"]
+                },
+                "Neptune": {
+                    name: "해왕성 (Neptune)",
+                    desc: "당신은 신비로운 해왕성 스타일! 태양에서 아주 멀리 떨어져 있어 춥고 어두워요. 푸른색 메탄 가스 때문에 신비로운 푸른 빛을 띱니다. 차분하고 속이 깊은 당신과 닮았네요! (천왕성과도 비슷해요)",
+                    img: "❄️",
+                    type: "목성형 행성",
+                    tags: ["먼거리", "차가움", "강한바람"]
+                },
+                "Mercury": {
+                    name: "수성/금성",
+                    desc: "당신은 열정적인 수성/금성 스타일! 태양과 가장 가까워서 매우 뜨거워요. 수성은 달처럼 크레이터가 많고, 금성은 두꺼운 이산화탄소 대기 때문에 태양계에서 가장 뜨겁답니다. 에너지가 넘치는 당신!",
+                    img: "🔥",
+                    type: "지구형 행성",
+                    tags: ["암석표면", "매우뜨거움", "위성없음"]
+                },
+                "Earth": {
+                    name: "지구 (Earth)",
+                    desc: "당신은 생명이 넘치는 지구 스타일! 적당한 온도와 물, 공기가 있어 생명체가 살 수 있는 유일한 행성이죠. 친구들과 잘 어울리고 조화로운 성격을 가진 당신은 우주의 보물입니다!",
+                    img: "🌍",
+                    type: "지구형 행성",
+                    tags: ["생명체", "물과공기", "우리의집"]
+                },
+                "Mars": {
+                    name: "화성 (Mars)",
+                    desc: "당신은 호기심 많은 화성 스타일! 붉은 산화철 때문에 붉게 보여요. 과거에 물이 흘렀던 자국이 있고, 지구와 가장 환경이 비슷해 미래의 탐사지로 꼽히죠. 모험심이 강한 당신과 딱이에요!",
+                    img: "🚀",
+                    type: "지구형 행성",
+                    tags: ["붉은행성", "올림푸스산", "제2의지구"]
+                }
+            };
+
+            const data = results[resultKey] || results["Earth"]; // Fallback
+
+            els.result.planet.innerText = data.name;
+            els.result.desc.innerText = data.desc;
+            els.result.img.innerText = data.img;
+            els.result.type.innerText = data.type;
+            els.result.tag1.innerText = data.tags[0];
+            els.result.tag2.innerText = data.tags[1];
+        }
+
+        function restartGame() {
+            state = { step: 0, nickname: "", totalDist: 0, scores: { size: 5, temp: 5 } };
+            els.input.value = "";
+            screens.result.classList.add('hidden');
+            screens.result.classList.remove('flex');
+            screens.intro.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
